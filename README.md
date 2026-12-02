@@ -1,0 +1,2 @@
+# Starlight Stays Frontend
+Extract this folder, open the folder containing package.json in VS Code, run `npm install` then `npm run dev`. Open http://localhost:5173. API Gateway defaults to http://localhost:8080. Expected endpoints: POST /api/users/register, POST /api/users/login, GET /api/properties, GET /api/rooms, POST /api/bookings, GET /api/bookings/user/{userId}, GET /api/bookings, PUT /api/bookings/{id}/cancel.
