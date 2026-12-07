@@ -4,11 +4,11 @@ package com.starlight.room.config;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -69,34 +69,37 @@ public class SecurityConfig {
 
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Both Admin and Customer can view
+                // Public access: anyone can view properties and rooms
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/properties",
                     "/api/properties/**",
                     "/api/rooms",
                     "/api/rooms/**"
-                ).hasAnyRole("ADMIN", "CUSTOMER")
+                ).permitAll()
 
-                // Only Admin can create, update or delete
+                // Only Admin can create properties and rooms
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/properties/**",
                     "/api/rooms/**"
                 ).hasRole("ADMIN")
 
+                // Only Admin can update properties and rooms
                 .requestMatchers(
                     HttpMethod.PUT,
                     "/api/properties/**",
                     "/api/rooms/**"
                 ).hasRole("ADMIN")
 
+                // Only Admin can delete properties and rooms
                 .requestMatchers(
                     HttpMethod.DELETE,
                     "/api/properties/**",
                     "/api/rooms/**"
                 ).hasRole("ADMIN")
 
+                // All remaining endpoints require authentication
                 .anyRequest().authenticated()
             )
 
