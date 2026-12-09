@@ -1,4 +1,4 @@
-
+// Public access: anyone can view properties and rooms
 package com.starlight.room.config;
 
 import javax.crypto.SecretKey;
