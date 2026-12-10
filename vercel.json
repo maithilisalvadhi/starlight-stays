@@ -1,6 +1,17 @@
-
 {
   "rewrites": [
+    {
+      "source": "/api/rooms",
+      "destination": "https://charming-alignment-production-fa248e49.up.railway.app/api/rooms"
+    },
+    {
+      "source": "/api/properties",
+      "destination": "https://charming-alignment-production-fa248e49.up.railway.app/api/properties"
+    },
+    {
+      "source": "/api/bookings",
+      "destination": "https://compassionate-strength-production-a4646240.up.railway.app/api/bookings"
+    },
     {
       "source": "/api/users/:path*",
       "destination": "https://bountiful-eagerness-production.up.railway.app/api/users/:path*"
