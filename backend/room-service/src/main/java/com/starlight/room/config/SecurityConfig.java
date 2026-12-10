@@ -1,4 +1,4 @@
-// Public access: anyone can view properties and rooms
+
 package com.starlight.room.config;
 
 import javax.crypto.SecretKey;
@@ -7,7 +7,6 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -27,26 +26,26 @@ public class SecurityConfig {
             @Value("${jwt.secret}") String secret) {
 
         SecretKey key = new SecretKeySpec(
-                secret.getBytes(java.nio.charset.StandardCharsets.UTF_8),
-                "HmacSHA256"
+            secret.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+            "HmacSHA256"
         );
 
         return NimbusJwtDecoder.withSecretKey(key)
-                .macAlgorithm(MacAlgorithm.HS256)
-                .build();
+            .macAlgorithm(MacAlgorithm.HS256)
+            .build();
     }
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
 
         JwtGrantedAuthoritiesConverter authorities =
-                new JwtGrantedAuthoritiesConverter();
+            new JwtGrantedAuthoritiesConverter();
 
         authorities.setAuthoritiesClaimName("role");
         authorities.setAuthorityPrefix("ROLE_");
 
         JwtAuthenticationConverter converter =
-                new JwtAuthenticationConverter();
+            new JwtAuthenticationConverter();
 
         converter.setJwtGrantedAuthoritiesConverter(authorities);
 
@@ -67,40 +66,12 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers("/api/properties/**").permitAll()
+                .requestMatchers("/api/rooms/**").permitAll()
 
-                // Public access: anyone can view properties and rooms
-                .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/properties",
-                    "/api/properties/**",
-                    "/api/rooms",
-                    "/api/rooms/**"
-                ).permitAll()
+                .requestMatchers("/api/**").authenticated()
 
-                // Only Admin can create properties and rooms
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/properties/**",
-                    "/api/rooms/**"
-                ).hasRole("ADMIN")
-
-                // Only Admin can update properties and rooms
-                .requestMatchers(
-                    HttpMethod.PUT,
-                    "/api/properties/**",
-                    "/api/rooms/**"
-                ).hasRole("ADMIN")
-
-                // Only Admin can delete properties and rooms
-                .requestMatchers(
-                    HttpMethod.DELETE,
-                    "/api/properties/**",
-                    "/api/rooms/**"
-                ).hasRole("ADMIN")
-
-                // All remaining endpoints require authentication
-                .anyRequest().authenticated()
+                .anyRequest().permitAll()
             )
 
             .oauth2ResourceServer(oauth -> oauth
