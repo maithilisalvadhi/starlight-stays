@@ -74,6 +74,7 @@ export default function App() {
   const [roomForm, setRoomForm] = useState({
     propertyId: "",
     roomType: "",
+    capacity: "1",
     pricePerNight: "",
     description: ""
   });
@@ -85,6 +86,16 @@ export default function App() {
   });
 
   const isAdmin = user?.role === "ADMIN";
+  const today = new Date();
+  const todayString = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+  const selectedBookingRoom = rooms.find((room) =>
+    String(getId(room)) === String(bookingForm.roomId) && room.active !== false
+  );
+  const canSubmitBooking = Boolean(
+    selectedBookingRoom &&
+    bookingForm.checkIn >= todayString &&
+    bookingForm.checkOut > bookingForm.checkIn
+  );
 
   function flash(text, isError = false) {
     setMessage(isError ? "" : text);
@@ -232,7 +243,17 @@ export default function App() {
       return;
     }
 
-    if (bookingForm.checkOut <= bookingForm.checkIn) {
+    if (!selectedBookingRoom) {
+      flash("Choose an active room before booking.", true);
+      return;
+    }
+
+    if (bookingForm.checkIn < todayString) {
+      flash("Check-in cannot be in the past.", true);
+      return;
+    }
+
+    if (!bookingForm.checkIn || !bookingForm.checkOut || bookingForm.checkOut <= bookingForm.checkIn) {
       flash("Check-out must be after check-in.", true);
       return;
     }
@@ -623,6 +644,7 @@ export default function App() {
               <input
                 type="date"
                 required
+                min={todayString}
                 value={bookingForm.checkIn}
                 onChange={(e) =>
                   setBookingForm({
@@ -638,6 +660,7 @@ export default function App() {
               <input
                 type="date"
                 required
+                min={bookingForm.checkIn || todayString}
                 value={bookingForm.checkOut}
                 onChange={(e) =>
                   setBookingForm({
@@ -648,7 +671,10 @@ export default function App() {
               />
             </label>
 
-            <button className="dark wide">Confirm booking</button>
+            <button className="dark wide" disabled={!canSubmitBooking}>Confirm booking</button>
+            {bookingForm.checkIn && bookingForm.checkOut && bookingForm.checkOut <= bookingForm.checkIn && (
+              <small className="field-error">Check-out must be after check-in.</small>
+            )}
           </form>
         </section>
       )}
@@ -787,14 +813,16 @@ export default function App() {
                 save(
                   "/api/rooms",
                   {
-                    ...roomForm,
                     propertyId: Number(roomForm.propertyId),
+                    roomType: roomForm.roomType.trim(),
+                    capacity: Number(roomForm.capacity),
                     pricePerNight: Number(roomForm.pricePerNight)
                   },
                   () =>
                     setRoomForm({
                       propertyId: "",
                       roomType: "",
+                      capacity: "1",
                       pricePerNight: "",
                       description: ""
                     })
@@ -837,6 +865,23 @@ export default function App() {
                     setRoomForm({
                       ...roomForm,
                       roomType: e.target.value
+                    })
+                  }
+                />
+              </label>
+
+              <label>
+                Capacity (guests)
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  value={roomForm.capacity}
+                  onChange={(e) =>
+                    setRoomForm({
+                      ...roomForm,
+                      capacity: e.target.value
                     })
                   }
                 />
@@ -941,6 +986,8 @@ export default function App() {
 }
 
 function Cards({ items, rooms, book }) {
+  const [selectedRooms, setSelectedRooms] = useState({});
+
   if (!items.length) {
     return (
       <div className="empty">
@@ -954,46 +1001,61 @@ function Cards({ items, rooms, book }) {
   return (
     <div className="cards">
       {items.map((property, index) => {
+        const propertyId = getId(property);
         const propertyRooms = rooms.filter(
-          (room) =>
-            String(room.propertyId) === String(getId(property))
+          (room) => String(room.propertyId) === String(propertyId) && room.active !== false
         );
+        const selectedRoom = propertyRooms.find(
+          (room) => String(getId(room)) === String(selectedRooms[propertyId])
+        ) || propertyRooms[0];
 
         return (
-          <article className="card" key={getId(property) || index}>
+          <article className="card" key={propertyId || index}>
             <div className="photo">
               <img
                 src={property.imageUrl || pictures[index % pictures.length]}
                 alt={property.name || "Starlight property"}
               />
-
               <span>STARLIGHT COLLECTION</span>
             </div>
 
             <div className="cardbody">
               <small>
                 <MapPin size={13} />
-                {property.city ||
-                  property.address ||
-                  "Discover this destination"}
+                {property.city || property.address || "Discover this destination"}
               </small>
-
               <h3>{property.name || property.propertyName}</h3>
-
               <p>
                 {property.description ||
                   "A welcoming retreat with thoughtful comforts and memorable hospitality."}
               </p>
 
+              {propertyRooms.length > 0 ? (
+                <div className="room-options">
+                  <label>
+                    Choose a room
+                    <select
+                      value={getId(selectedRoom)}
+                      onChange={(event) => setSelectedRooms({ ...selectedRooms, [propertyId]: event.target.value })}
+                    >
+                      {propertyRooms.map((room) => (
+                        <option key={getId(room)} value={getId(room)}>
+                          {roomName(room)} · {room.capacity || 1} guest{(room.capacity || 1) === 1 ? "" : "s"} · ₹{room.pricePerNight ?? room.price ?? "N/A"} / night
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button className="dark wide" onClick={() => book(selectedRoom)}>
+                    Book this room
+                  </button>
+                </div>
+              ) : (
+                <p className="empty-rooms">No active rooms available at this property yet.</p>
+              )}
+
               <div className="cardfoot">
                 <span>{propertyRooms.length} room option(s)</span>
-
-                <button
-                  className="link"
-                  onClick={() => book(propertyRooms[0] || null)}
-                >
-                  Explore →
-                </button>
+                {selectedRoom && <span>From ₹{selectedRoom.pricePerNight ?? selectedRoom.price ?? "N/A"} / night</span>}
               </div>
             </div>
           </article>
