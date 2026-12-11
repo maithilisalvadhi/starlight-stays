@@ -72,7 +72,7 @@ public class PasswordConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers((RequestMatcher) request ->
                     "POST".equals(request.getMethod())
-                    && "/api/users/register".equals(request.getRequestURI())
+                    && "/api/users/register".equals(request.getServletPath())
                 ).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/api/users/login", "POST")).permitAll()
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
