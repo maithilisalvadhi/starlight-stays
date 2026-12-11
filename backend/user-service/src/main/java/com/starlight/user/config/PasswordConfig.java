@@ -69,11 +69,21 @@ public class PasswordConfig {
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(request -> {
-                    String requestPath = request.getServletPath();
+                    String contextPath = request.getContextPath();
+                    String requestUri = request.getRequestURI();
+                    String requestPath = requestUri.substring(contextPath.length());
+                    String servletPath = request.getServletPath();
+                    String pathInfo = request.getPathInfo();
 
-                    return HttpMethod.POST.matches(request.getMethod())
-                            && ("/api/users/register".equals(requestPath)
-                                || "/api/users/login".equals(requestPath));
+                    boolean isAuthPath =
+                            "/api/users/register".equals(requestPath)
+                            || "/api/users/login".equals(requestPath)
+                            || "/api/users/register".equals(servletPath)
+                            || "/api/users/login".equals(servletPath)
+                            || "/api/users/register".equals(pathInfo)
+                            || "/api/users/login".equals(pathInfo);
+
+                    return HttpMethod.POST.matches(request.getMethod()) && isAuthPath;
                 }).permitAll()
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
