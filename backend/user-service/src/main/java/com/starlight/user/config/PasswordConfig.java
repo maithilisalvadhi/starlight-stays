@@ -1,5 +1,4 @@
-
-package com.starlight.user.config;
+    package com.starlight.user.config;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -69,11 +68,15 @@ public class PasswordConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/users/register",
-                    "/api/users/login"
-                ).permitAll()
+                .requestMatchers(request -> {
+                    String contextPath = request.getContextPath();
+                    String requestPath = request.getRequestURI()
+                            .substring(contextPath.length());
+
+                    return HttpMethod.POST.matches(request.getMethod())
+                            && ("/api/users/register".equals(requestPath)
+                                || "/api/users/login".equals(requestPath));
+                }).permitAll()
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
