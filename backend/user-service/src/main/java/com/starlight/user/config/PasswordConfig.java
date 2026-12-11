@@ -68,23 +68,7 @@ public class PasswordConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(request -> {
-                    String contextPath = request.getContextPath();
-                    String requestUri = request.getRequestURI();
-                    String requestPath = requestUri.substring(contextPath.length());
-                    String servletPath = request.getServletPath();
-                    String pathInfo = request.getPathInfo();
-
-                    boolean isAuthPath =
-                            "/api/users/register".equals(requestPath)
-                            || "/api/users/login".equals(requestPath)
-                            || "/api/users/register".equals(servletPath)
-                            || "/api/users/login".equals(servletPath)
-                            || "/api/users/register".equals(pathInfo)
-                            || "/api/users/login".equals(pathInfo);
-
-                    return HttpMethod.POST.matches(request.getMethod()) && isAuthPath;
-                }).permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/users/register", "/api/users/login").permitAll()
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
