@@ -69,9 +69,7 @@ public class PasswordConfig {
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(request -> {
-                    String contextPath = request.getContextPath();
-                    String requestPath = request.getRequestURI()
-                            .substring(contextPath.length());
+                    String requestPath = request.getServletPath();
 
                     return HttpMethod.POST.matches(request.getMethod())
                             && ("/api/users/register".equals(requestPath)
