@@ -1,4 +1,4 @@
-    package com.starlight.user.config;
+package com.starlight.user.config;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
