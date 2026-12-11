@@ -18,6 +18,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration
 public class PasswordConfig {
@@ -69,7 +70,10 @@ public class PasswordConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(new AntPathRequestMatcher("/api/users/register", "POST")).permitAll()
+                .requestMatchers((RequestMatcher) request ->
+                    "POST".equals(request.getMethod())
+                    && "/api/users/register".equals(request.getRequestURI())
+                ).permitAll()
                 .requestMatchers(new AntPathRequestMatcher("/api/users/login", "POST")).permitAll()
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
